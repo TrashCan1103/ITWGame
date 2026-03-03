@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Into The Wild</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: #0a0a0a;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      font-family: Georgia, 'Times New Roman', serif;
+    }
+
+    #game {
+      width: 820px;
+      height: 580px;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid #3a2a10;
+      box-shadow: 0 0 60px rgba(0,0,0,0.9), 0 0 20px rgba(180,130,60,0.08);
+    }
+
+    /* ── SCENE AREA ── */
+    #scene-area {
+      width: 100%;
+      height: 240px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .bg-graduation { background: linear-gradient(to bottom, #4a90d9 0%, #87ceeb 55%, #5caa4a 55%, #3d7a34 100%); }
+    .bg-desert     { background: linear-gradient(to bottom, #e8a060 0%, #d48840 45%, #c4925a 45%, #b07840 100%); }
+    .bg-plains     { background: linear-gradient(to bottom, #5090c0 0%, #7ab8d8 50%, #c8a020 50%, #a88010 100%); }
+    .bg-sunset     { background: linear-gradient(to bottom, #c04010 0%, #e06020 40%, #e89040 40%, #c07030 100%); }
+    .bg-highway    { background: linear-gradient(to bottom, #506050 0%, #405040 40%, #2a3820 40%, #1a2810 100%); }
+    .bg-forest     { background: linear-gradient(to bottom, #2a3a2a 0%, #1a2a1a 35%, #0f1f0f 35%, #080f08 100%); }
+    .bg-bus        { background: linear-gradient(to bottom, #1a2a1a 0%, #0f1f0f 35%, #080f08 35%, #050c05 100%); }
+    .bg-river      { background: linear-gradient(to bottom, #506070 0%, #4a5a6a 30%, #1a3050 30%, #0a2040 100%); }
+    .bg-win        { background: linear-gradient(to bottom, #4090d0 0%, #70b8e8 50%, #5caa4a 50%, #3d7a34 100%); }
+
+    /* ── SCENE ART ELEMENTS ── */
+    #scene-art {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+    }
+
+    .art-building {
+      position: absolute;
+      bottom: 0; left: 50%;
+      transform: translateX(-50%);
+      width: 180px; height: 95px;
+      background: #8b6f47;
+      border-top: 6px solid #6b4f27;
+    }
+    .art-building::before {
+      content: '';
+      position: absolute;
+      top: -22px; left: -15px;
+      width: 210px; height: 28px;
+      background: #7a5f37;
+      clip-path: polygon(0 100%, 100% 100%, 90% 0, 10% 0);
+    }
+    .art-building::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 50%;
+      transform: translateX(-50%);
+      width: 45px; height: 65px;
+      background: #5a3f2a;
+    }
+
+    .art-road {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 65px;
+      background: #484848;
+    }
+    .art-road::before {
+      content: '';
+      position: absolute;
+      top: 50%; left: 0; right: 0;
+      height: 3px;
+      background: repeating-linear-gradient(to right, #ddd 0, #ddd 30px, transparent 30px, transparent 60px);
+    }
+
+    .art-mountains {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 110px;
+      background: #2a3a2a;
+      clip-path: polygon(0% 100%, 0% 80%, 8% 45%, 18% 70%, 30% 25%, 42% 60%, 55% 15%, 68% 55%, 80% 30%, 92% 65%, 100% 40%, 100% 100%);
+    }
+
+    .art-trees {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 130px;
+      background: repeating-linear-gradient(90deg,
+        #0f2010 0px, #0f2010 15px,
+        #1a2e1a 15px, #1a2e1a 22px,
+        #0f2010 22px, #0f2010 38px,
+        #162416 38px, #162416 46px);
+      clip-path: polygon(
+        0% 100%, 0% 65%, 3% 30%, 6% 60%, 9% 20%, 12% 55%,
+        15% 25%, 18% 60%, 21% 15%, 24% 50%, 27% 28%, 30% 55%,
+        33% 18%, 36% 50%, 39% 30%, 42% 60%, 45% 15%, 48% 50%,
+        51% 25%, 54% 55%, 57% 20%, 60% 50%, 63% 30%, 66% 60%,
+        69% 15%, 72% 45%, 75% 25%, 78% 55%, 81% 20%, 84% 55%,
+        87% 25%, 90% 50%, 93% 30%, 96% 60%, 100% 35%, 100% 100%
+      );
+    }
+
+    .art-bus {
+      position: absolute;
+      bottom: 15px; left: 50%;
+      transform: translateX(-50%);
+      width: 210px; height: 70px;
+      background: #6a3010;
+      border: 3px solid #4a2008;
+      border-radius: 4px 4px 0 0;
+    }
+    .art-bus::before {
+      content: '';
+      position: absolute;
+      top: 12px; left: 8px; right: 8px;
+      height: 28px;
+      background: repeating-linear-gradient(to right, #2a4a5a 0, #2a4a5a 22px, #1a3040 22px, #1a3040 28px);
+    }
+    .art-bus::after {
+      content: 'BUS 142';
+      position: absolute;
+      bottom: 6px; left: 50%;
+      transform: translateX(-50%);
+      color: #c8a030;
+      font-size: 10px;
+      letter-spacing: 2px;
+      white-space: nowrap;
+    }
+
+    .art-sun {
+      position: absolute;
+      top: 25px; right: 80px;
+      width: 45px; height: 45px;
+      background: #ffd700;
+      border-radius: 50%;
+      box-shadow: 0 0 25px #ffa500, 0 0 50px rgba(255,165,0,0.3);
+    }
+    .art-sun-red {
+      position: absolute;
+      top: 20px; left: 50%;
+      transform: translateX(-50%);
+      width: 55px; height: 55px;
+      background: #ff4500;
+      border-radius: 50%;
+      box-shadow: 0 0 30px #ff6500, 0 0 60px rgba(255,100,0,0.4);
+    }
+    .art-river-water {
+      position: absolute;
+      top: 55%; left: 0; right: 0;
+      height: 50px;
+      background: linear-gradient(to right, #1a4070, #2a5080, #1a4070, #2a5080);
+    }
+
+    /* ── PROGRESS DOTS ── */
+    #progress-dots {
+      position: absolute;
+      top: 10px; left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 6px;
+      z-index: 10;
+    }
+    .pdot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: rgba(0,0,0,0.35);
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    .pdot.active {
+      background: #d4a840;
+      box-shadow: 0 0 5px #d4a840;
+    }
+
+    /* ── UI PANEL ── */
+    #ui-panel {
+      width: 100%;
+      height: 340px;
+      background: #0d0b08;
+      border-top: 1px solid #2a1f0a;
+      display: flex;
+      flex-direction: column;
+      padding: 12px 20px 14px;
+      gap: 8px;
+    }
+
+    #location-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #1e1710;
+      flex-shrink: 0;
+    }
+    #loc-name { font-size: 11px; color: #a08040; letter-spacing: 1.5px; text-transform: uppercase; }
+    #loc-date { font-size: 11px; color: #605040; font-style: italic; }
+
+    #main-text {
+      flex: 1;
+      overflow-y: auto;
+      color: #c8b888;
+      font-size: 14px;
+      line-height: 1.65;
+      padding-right: 4px;
+    }
+    #main-text::-webkit-scrollbar { width: 3px; }
+    #main-text::-webkit-scrollbar-thumb { background: #3a2a10; }
+
+    .t-speaker { font-size: 11px; color: #7a9a6a; letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 3px; }
+    .t-dialog  { color: #d8c898; font-style: italic; }
+    .t-quote   { border-left: 2px solid #8a6820; padding-left: 12px; color: #c0a050; font-style: italic; }
+    .t-attr    { font-size: 11px; color: #706050; text-align: right; margin-top: 4px; }
+    .t-label   { font-size: 10px; color: #706050; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 3px; }
+
+    #action-area {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .btn-continue {
+      align-self: flex-end;
+      background: transparent;
+      border: 1px solid #3a4a2a;
+      color: #7a9a6a;
+      padding: 7px 18px;
+      cursor: pointer;
+      font-family: Georgia, serif;
+      font-size: 12px;
+      letter-spacing: 1px;
+      transition: all 0.2s;
+    }
+    .btn-continue:hover { background: rgba(60,80,40,0.4); border-color: #5a7a4a; }
+
+    .btn-choice {
+      background: rgba(20,15,8,0.9);
+      border: 1px solid #3a2a12;
+      color: #c0a870;
+      padding: 7px 14px;
+      cursor: pointer;
+      font-family: Georgia, serif;
+      font-size: 13px;
+      text-align: left;
+      transition: all 0.2s;
+      line-height: 1.3;
+    }
+    .btn-choice:hover { background: rgba(60,45,20,0.9); border-color: #7a5a22; color: #e0c870; }
+    .btn-choice::before { content: '▸ '; color: #7a5820; }
+
+    /* ── OVERLAY ── */
+    #overlay {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0,0,0,0.94);
+      z-index: 200;
+      padding: 40px 60px;
+      text-align: center;
+      gap: 11px;
+    }
+    #overlay.hidden { display: none; }
+
+    #ov-title    { font-size: 38px; color: #d4a830; letter-spacing: 8px; text-transform: uppercase; font-weight: normal; }
+    #ov-subtitle { font-size: 13px; color: #705a30; letter-spacing: 3px; text-transform: uppercase; }
+    #ov-desc     { font-size: 13.5px; color: #a09060; max-width: 520px; line-height: 1.75; white-space: pre-line; }
+    #ov-quote    { font-style: italic; color: #b09050; font-size: 14px; max-width: 460px; line-height: 1.75;
+                   border-left: 2px solid #6a4a18; padding-left: 14px; text-align: left; }
+    #ov-attr     { font-size: 11px; color: #605040; align-self: flex-end; margin-right: 60px; }
+    #ov-btn {
+      margin-top: 8px;
+      background: transparent;
+      border: 1px solid #6a5020;
+      color: #d4a830;
+      padding: 10px 28px;
+      cursor: pointer;
+      font-family: Georgia, serif;
+      font-size: 13px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      transition: all 0.3s;
+    }
+    #ov-btn:hover { background: rgba(130,90,30,0.3); border-color: #a07030; }
+  </style>
+</head>
+<body>
+<div id="game">
+
+  <div id="scene-area">
+    <div id="scene-art"></div>
+    <div id="progress-dots"></div>
+  </div>
+
+  <div id="ui-panel">
+    <div id="location-bar">
+      <span id="loc-name"></span>
+      <span id="loc-date"></span>
+    </div>
+    <div id="main-text"></div>
+    <div id="action-area"></div>
+  </div>
+
+  <div id="overlay">
+    <h1 id="ov-title"></h1>
+    <div id="ov-subtitle"></div>
+    <p id="ov-desc"></p>
+    <blockquote id="ov-quote"></blockquote>
+    <div id="ov-attr"></div>
+    <button id="ov-btn"></button>
+  </div>
+
+</div>
+<script>
+// ─────────────────────────────────────────────
+//  SCENE DATA
+// ─────────────────────────────────────────────
+const SCENES = {
+
+  graduation: {
+    bg: 'graduation',
+    location: 'Emory University — Atlanta, Georgia',
+    date: 'May 1990',
+    art: '<div class="art-building"></div><div class="art-sun"></div>',
+    texts: [
+      { type: 'narration', text: 'You are Christopher McCandless — honors graduate, son of privilege, secret dreamer. Today you receive your diploma from Emory University. Your savings account holds $24,000. Your parents do not know you plan to vanish.' },
+      { type: 'dialog', speaker: 'Carine McCandless — your sister', text: 'Chris, what are you going to do now? You could go to law school. You have everything anyone could want.' },
+      { type: 'narration', text: 'You have considered this moment for years. The money. The car. The name. All of it can be shed, like a skin you never asked for. The question is whether you have the courage.' },
+    ],
+    choices: [
+      { text: 'Donate your entire $24,000 savings to OXFAM charity', next: 'datsun' },
+      { text: 'Keep the money — you\'ll need it for the road ahead', next: 'bad_money' },
+      { text: 'Give the money back to your parents as a thank-you', next: 'bad_parents' },
+    ]
+  },
+
+  datsun: {
+    bg: 'desert',
+    location: 'Northern Arizona Desert',
+    date: 'Summer 1990',
+    art: '<div class="art-road"></div><div class="art-sun"></div>',
+    texts: [
+      { type: 'narration', text: 'You\'ve been driving your 1982 Datsun through Arizona when a sudden flash flood sweeps across the road and kills the engine. The car is destroyed. Your license plates expire in weeks anyway.' },
+      { type: 'dialog', speaker: 'Highway Patrolman', text: 'Son, I can call a tow truck. Get this thing to a shop in Kingman — probably cost you four or five hundred dollars, but she\'ll run again.' },
+      { type: 'narration', text: 'You look at the drowned car sitting in the mud and feel something unexpected: relief. The car was the last anchor to the life you are leaving behind.' },
+    ],
+    choices: [
+      { text: 'Abandon the Datsun. Take only what fits in your pack and walk.', next: 'carthage' },
+      { text: 'Accept the help — get the car repaired and keep driving', next: 'bad_car' },
+      { text: 'Call your parents so they know where you are', next: 'bad_parents' },
+    ]
+  },
+
+  carthage: {
+    bg: 'plains',
+    location: 'Carthage, South Dakota',
+    date: 'October 1990',
+    art: '',
+    texts: [
+      { type: 'narration', text: 'You hitchhike north across the Great Plains. Near Carthage, South Dakota, a man with a rough, kind face pulls over his truck. He runs a grain elevator and needs workers for the harvest. He asks your name.' },
+      { type: 'dialog', speaker: 'Wayne Westerberg', text: 'Alex, is it? I don\'t know if you\'re a genius or just plain nuts, but I can use you. Pays fair. You can sleep at the house.' },
+      { type: 'dialog', speaker: 'Wayne Westerberg', text: 'He was the most ethical person I\'ve ever met. Couldn\'t hardly tell a lie — and that wasn\'t always easy to be around, I\'ll tell you that.' },
+    ],
+    choices: [
+      { text: 'Stay and work the harvest with Wayne', next: 'franz' },
+      { text: 'Thank Wayne but keep moving west — you\'re burning daylight', next: 'bad_wayne' },
+      { text: 'Tell Wayne your real name and your family background', next: 'bad_identity' },
+    ]
+  },
+
+  franz: {
+    bg: 'sunset',
+    location: 'Salton City, California',
+    date: 'Early 1991',
+    art: '<div class="art-sun-red"></div>',
+    texts: [
+      { type: 'narration', text: 'After months on the road — odd jobs, a kayak trip to the Gulf of California — you camp near the Salton Sea. An old man in a small camper notices you and offers food. His name is Ronald Franz. He is 80 years old, a leatherworker, a widower, and a veteran.' },
+      { type: 'dialog', speaker: 'Ronald Franz', text: 'I lost my wife and boy in an accident, oh, forty years ago now. Been on my own since. You\'re the most interesting young man I\'ve spoken to in a long time, Alex.' },
+      { type: 'dialog', speaker: 'Ronald Franz', text: 'I\'d like to adopt you. Legally, as my grandson, if you\'d allow it. I have no one left.' },
+      { type: 'dialog', speaker: 'Chris McCandless', text: 'The core of man\'s spirit comes from new experiences, Ron. You should hit the road yourself. Sell the car. Leave Salton City. I\'m serious.' },
+    ],
+    choices: [
+      { text: 'Decline the adoption kindly, and promise to write from Alaska', next: 'gallien' },
+      { text: 'Accept his offer — he needs family and so do you', next: 'bad_adopted' },
+      { text: 'Disappear north that same night without giving him an answer', next: 'bad_ghost' },
+    ]
+  },
+
+  gallien: {
+    bg: 'highway',
+    location: 'Stampede Trail Turnoff — Denali Highway, Alaska',
+    date: 'April 28, 1992',
+    art: '<div class="art-mountains"></div><div class="art-road"></div>',
+    texts: [
+      { type: 'narration', text: 'More than a year has passed. You\'ve worked, wandered, and written letters. Now you\'re in Alaska, heading for the wilderness alone with a light pack, a .22 rifle, and ten pounds of rice. An electrician named Jim Gallien picked you up outside Fairbanks and has driven you to the trailhead.' },
+      { type: 'dialog', speaker: 'Jim Gallien', text: 'That rifle is too small for moose or bear. You don\'t have near enough food, and it\'s still early spring. Plenty of snow up there. I\'ll drive you to Anchorage and we\'ll get you set up properly.' },
+      { type: 'dialog', speaker: 'Chris McCandless', text: 'I\'ll be absolutely fine. I have everything I need.' },
+      { type: 'dialog', speaker: 'Jim Gallien', text: 'At least take these rubber boots. And here — I got some food, a watch. You better watch yourself out there. You don\'t want to go in there light.' },
+    ],
+    choices: [
+      { text: 'Accept the rubber boots and extra food. Decline the watch.', next: 'trail' },
+      { text: 'Refuse everything — accepting help contradicts everything you believe', next: 'bad_unprepared' },
+      { text: 'Let Gallien drive you to Anchorage to buy proper gear first', next: 'bad_safety' },
+    ]
+  },
+
+  trail: {
+    bg: 'forest',
+    location: 'Stampede Trail, Alaska',
+    date: 'April 28, 1992',
+    art: '<div class="art-trees"></div>',
+    texts: [
+      { type: 'narration', text: 'Gallien watches until you vanish into the tree line. The trail is muddy, cold, and absolutely real. Four miles in, you ford the Teklanika River — a shallow trickle in April. Easy. You note it, and continue north.' },
+      { type: 'journal', text: 'I am reborn. This is my dawn. Real life has just begun.' },
+      { type: 'narration', text: 'On the fourth day, through tangled spruce and birch, you see something through the trees — an impossible shape. Rusted orange. A rectangle. A door.' },
+    ],
+    choices: [
+      { text: 'Approach the abandoned bus through the trees', next: 'bus142' },
+      { text: 'Set up a permanent camp here in the open meadow instead', next: 'bad_exposed' },
+    ]
+  },
+
+  bus142: {
+    bg: 'bus',
+    location: 'Fairbanks City Transit Bus 142',
+    date: 'Late April – July 1992',
+    art: '<div class="art-trees"></div><div class="art-bus"></div>',
+    texts: [
+      { type: 'journal', text: 'Magic Bus Day 1. This is what I was looking for. I have decided to live here alone.' },
+      { type: 'narration', text: 'Bus 142: an old Fairbanks transit bus, dragged out here decades ago as a backcountry shelter. Inside: a cast-iron stove, a mattress, old magazines, graffiti from past visitors. You make it your home.' },
+      { type: 'narration', text: 'You hunt squirrels, porcupine, and grouse. You read Tolstoy and Jack London. You keep a meticulous journal. In June you bring down a moose — 400 pounds of meat — but summer heat and flies destroy most of it before you can preserve it. Weeks of food lost.' },
+      { type: 'dialog', speaker: 'Chris\'s Journal', text: 'TRAGIC DISASTER. Maggots already. Certainly have managed to make a mess of it. Do not know what I am going to do.' },
+    ],
+    choices: [
+      { text: 'Adapt — hunt only smaller game you can eat quickly, and forage carefully', next: 'seeds' },
+      { text: 'Push deeper into the wilderness to find better hunting grounds', next: 'bad_deep' },
+    ]
+  },
+
+  seeds: {
+    bg: 'bus',
+    location: 'Bus 142, Alaska',
+    date: 'July 1992',
+    art: '<div class="art-trees"></div>',
+    texts: [
+      { type: 'narration', text: 'It\'s mid-July. You have grown dangerously thin. Game is scarce. You\'ve been eating the roots of the wild potato plant — Hedysarum alpinum — which you identified from your plant field guide weeks ago.' },
+      { type: 'narration', text: 'Today you find large seed pods on the same plant. They are abundant, and you are very hungry. They look identical to the roots you\'ve been safely eating.' },
+      { type: 'journal', text: 'Extremely weak. Fault of Hedysarum. Serious situation.' },
+      { type: 'narration', text: 'Your field guide is in your pack, worn but readable. Something about the seeds is nagging at you. The roots and the seeds are not always the same.' },
+    ],
+    choices: [
+      { text: 'Open the field guide and carefully check the entry for the seeds before eating', next: 'river' },
+      { text: 'You know this plant — eat the seeds freely. You need the calories now.', next: 'bad_seeds' },
+      { text: 'Skip the plants entirely and spend all your energy trying to hunt', next: 'bad_hunting' },
+    ]
+  },
+
+  river: {
+    bg: 'river',
+    location: 'Teklanika River, Alaska',
+    date: 'Late July 1992',
+    art: '<div class="art-mountains"></div><div class="art-river-water"></div>',
+    texts: [
+      { type: 'narration', text: 'The field guide warns you: the seed pods may concentrate a harmful compound when eaten in large quantities by a malnourished body. You have been spared — barely. But you cannot survive here much longer. It is time to leave.' },
+      { type: 'narration', text: 'You shoulder your pack and walk south toward the Stampede Trail. Then you reach the Teklanika River — the same one you waded across in April without breaking stride.' },
+      { type: 'narration', text: 'It is unrecognizable. Glacial melt has transformed it into a violent, chest-deep torrent, sixty feet wide. The roar of it fills the valley. You test the edge with your boot. The current is lethal.' },
+      { type: 'narration', text: 'You pull out your map and study it carefully. There, marked faintly, is a symbol: a hand-operated cable tram — a crossing — approximately one quarter mile downstream. You had no idea it was there.' },
+    ],
+    choices: [
+      { text: 'Walk downstream and look for the cable tram crossing', next: 'win' },
+      { text: 'The map might be wrong. Try to ford the river directly — you\'ve done it before.', next: 'bad_river' },
+      { text: 'Return to the bus and wait for the water level to drop on its own', next: 'bad_wait' },
+    ]
+  },
+
+  // ── GAME OVER SCENES ──────────────────────────────────────
+
+  bad_money: {
+    type: 'gameover', subtitle: 'Tethered to the Past',
+    text: 'Without surrendering everything, you never truly begin. The safety net remains. The months pass. The road calls, but not loudly enough. Alexander Supertramp never takes his first breath.',
+    quote: 'Rather than love, than money, than fame, give me truth.',
+    attr: 'Henry David Thoreau, marked in Chris\'s copy of Walden'
+  },
+
+  bad_parents: {
+    type: 'gameover', subtitle: 'The Family Net',
+    text: 'Reaching out to your family breaks the spell. Walt and Billie McCandless find you within days. There are arguments, a therapist, long dinners heavy with love and control. The wild dream dissolves into compromise.',
+    quote: 'Chris was fearless even when he was a small child.',
+    attr: 'Billie McCandless, Chris\'s mother'
+  },
+
+  bad_car: {
+    type: 'gameover', subtitle: 'The Road Home',
+    text: 'The car gets repaired. A week later, your parents trace you through the vehicle registration. They drive to Arizona and find you in a motel. You are brought home. The adventure ends before Alexander Supertramp ever lived.',
+    quote: 'If you want something in life, reach out and grab it.',
+    attr: 'Chris McCandless, letter to Ronald Franz'
+  },
+
+  bad_wayne: {
+    type: 'gameover', subtitle: 'Without Roots',
+    text: 'Without the wages, friendship, and grounding Wayne provides, your journey stalls in the October cold. Broke and without allies in the Dakotas, you accept a bus ticket home. The wilderness would have to wait for another life.',
+    quote: 'He was the most ethical person I\'ve ever met.',
+    attr: 'Wayne Westerberg'
+  },
+
+  bad_identity: {
+    type: 'gameover', subtitle: 'Found Too Soon',
+    text: 'Wayne\'s honest face earns your trust. You tell him everything. He calls your parents that night — not out of malice, but because he has children of his own. Your family arrives within three days. The name Alexander Supertramp is buried before it lives.',
+    quote: 'Chris would never lie. He just wouldn\'t tell you everything.',
+    attr: 'Carine McCandless'
+  },
+
+  bad_adopted: {
+    type: 'gameover', subtitle: 'A Comfortable Cage',
+    text: 'You accept Franz\'s offer. A legal adoption. A small house. Leatherwork and routines. Franz is grateful every remaining day of his life. But the Alaska dream fades like a campfire at dawn. Sometimes, staring north, you wonder.',
+    quote: 'Mr. Franz, I think careers are a 20th century invention and I don\'t want one.',
+    attr: 'Chris McCandless, letter to Ronald Franz'
+  },
+
+  bad_ghost: {
+    type: 'gameover', subtitle: 'The Coward\'s Exit',
+    text: 'You vanish without answering Franz. He waits three days before accepting you\'re gone. The loneliness returns to him like a cold he can\'t shake. When he later hears the news from Alaska, he stops being a teetotaler for the first time in decades.',
+    quote: 'When Alex left for Alaska, I prayed. I asked God to keep his finger on the shoulder of that one.',
+    attr: 'Ronald Franz'
+  },
+
+  bad_unprepared: {
+    type: 'gameover', subtitle: 'The Wilderness Does Not Negotiate',
+    text: 'You refuse Gallien\'s boots. Your shoes soak through on the first river crossing. Within a week the wet cold works into your core. You shelter in Bus 142 but cannot get warm. You write three pages in your journal. Then the pen stops.',
+    quote: 'You better watch yourself. You don\'t want to go in there light.',
+    attr: 'Jim Gallien, last person to see Chris McCandless alive'
+  },
+
+  bad_safety: {
+    type: 'gameover', subtitle: 'The Careful Path',
+    text: 'Gallien drives you to Anchorage. You spend a week being outfitted properly. But something is lost in all the planning — the urgency, the purity of the leap. Prepared people do not find Bus 142. They find campsites with permit fees and turn back.',
+    quote: 'I wanted movement and not a calm course of existence.',
+    attr: 'Leo Tolstoy, marked in Chris\'s copy of War and Peace'
+  },
+
+  bad_exposed: {
+    type: 'gameover', subtitle: 'No Shelter',
+    text: 'You camp in the open meadow. April nights in Alaska are merciless without a stove. Without the bus\'s shelter, the cold undoes you within two weeks. You never reach summer. The bus sits empty, waiting for someone else.',
+    quote: 'The very basic core of a man\'s living spirit is his passion for adventure.',
+    attr: 'Chris McCandless, letter to Ronald Franz'
+  },
+
+  bad_deep: {
+    type: 'gameover', subtitle: 'Lost',
+    text: 'You push past the bus, deeper into the wilderness. The terrain becomes impossible to navigate. You cannot find your way back to the trail. Your rifle misfires on a grizzly. The forest does not give up its dead.',
+    quote: 'I now walk into the wild.',
+    attr: 'Chris McCandless, last postcard to Wayne Westerberg'
+  },
+
+  bad_seeds: {
+    type: 'gameover', subtitle: 'Fault of the Hedysarum',
+    text: 'The seed pods contain a compound that, in large quantities consumed by a malnourished body, causes irreversible muscle weakness. You eat them over several days. By the time you understand, you cannot stand. You drag yourself to the bus door and nail a note to the wood: HELP ME.',
+    quote: 'Happiness only real when shared.',
+    attr: 'Chris McCandless, final journal entry, August 1992'
+  },
+
+  bad_hunting: {
+    type: 'gameover', subtitle: 'The Empty Forest',
+    text: 'Game has moved on with the summer. You exhaust yourself hunting and find almost nothing. Your calories run out before your stubbornness does. You grow too weak to reach the trail. The Stampede Trail is sixty-seven miles from the nearest paved road.',
+    quote: 'Happiness only real when shared.',
+    attr: 'Chris McCandless, final journal entry'
+  },
+
+  bad_river: {
+    type: 'gameover', subtitle: 'The Teklanika Takes You',
+    text: 'The current is faster than it looks. Your weakened legs cannot hold against it. The cold knocks the breath from you. A hand-operated cable tram sits unused four hundred yards downstream. You never knew it was there.',
+    quote: 'Happiness only real when shared.',
+    attr: 'Chris McCandless, final journal entry, August 1992'
+  },
+
+  bad_wait: {
+    type: 'gameover', subtitle: 'Too Long in the Wild',
+    text: 'You return to the bus and wait for the river to fall. But your body is past the point where waiting helps. Each day takes more than it gives back. The river drops six weeks later. The hunters who find Bus 142 in September find only a journal, a rifle, and a sleeping bag.',
+    quote: 'I have had a happy life and thank the Lord. Goodbye and may God bless all!',
+    attr: 'Chris McCandless, farewell note pinned to the bus door'
+  },
+
+  // ── WIN ──────────────────────────────────────────────────
+
+  win: {
+    type: 'win',
+    text: 'The cable tram is real. Half-buried in alder brush, rusted but solid. A hand-operated basket suspended over the roaring Teklanika. You pull yourself across hand over hand, arms shaking with exhaustion, the white water twenty feet below.\n\nOn the far bank you collapse in the grass and laugh until you cry.\n\nYou walk south for three days. Thin as wire. Sunburned. Alive. Then: a gravel road. A truck. A face with eyebrows raised.\n\nYou made it.',
+    quote: 'I have had a happy life and thank the Lord. Goodbye and may God bless all!',
+    attr: 'Chris McCandless — written in a world where he found the crossing'
+  },
+
+};
+
+// ─────────────────────────────────────────────
+//  PROGRESS MAP
+// ─────────────────────────────────────────────
+const PROGRESS = {
+  graduation: 1, datsun: 2, carthage: 3, franz: 4, gallien: 5,
+  trail: 6, bus142: 7, seeds: 8, river: 9, win: 10,
+};
+
+// ─────────────────────────────────────────────
+//  GAME STATE
+// ─────────────────────────────────────────────
+let cur = { scene: '', step: 0, progress: 0 };
+
+// ─────────────────────────────────────────────
+//  ENGINE
+// ─────────────────────────────────────────────
+function goTo(id) {
+  cur.scene = id;
+  cur.step = 0;
+  if (PROGRESS[id]) cur.progress = PROGRESS[id];
+  render();
+}
+
+function render() {
+  const s = SCENES[cur.scene];
+  if (!s) return;
+
+  if (s.type === 'gameover' || s.type === 'win') {
+    showOverlay(s);
+    return;
+  }
+
+  // Scene background
+  document.getElementById('scene-area').className = 'bg-' + s.bg;
+  document.getElementById('scene-art').innerHTML = s.art || '';
+
+  // Progress dots
+  const dots = document.getElementById('progress-dots');
+  dots.innerHTML = '';
+  for (let i = 1; i <= 10; i++) {
+    const d = document.createElement('div');
+    d.className = 'pdot' + (i <= cur.progress ? ' active' : '');
+    dots.appendChild(d);
+  }
+
+  // Location / date
+  document.getElementById('loc-name').textContent = s.location || '';
+  document.getElementById('loc-date').textContent = s.date || '';
+
+  // Main text
+  const txt = s.texts[cur.step];
+  const main = document.getElementById('main-text');
+  main.innerHTML = buildTextHTML(txt);
+
+  // Action buttons
+  const actions = document.getElementById('action-area');
+  actions.innerHTML = '';
+
+  if (cur.step < s.texts.length - 1) {
+    const btn = document.createElement('button');
+    btn.className = 'btn-continue';
+    btn.textContent = 'Continue ▶';
+    btn.onclick = () => { cur.step++; render(); };
+    actions.appendChild(btn);
+  } else {
+    s.choices.forEach(c => {
+      const btn = document.createElement('button');
+      btn.className = 'btn-choice';
+      btn.textContent = c.text;
+      btn.onclick = () => goTo(c.next);
+      actions.appendChild(btn);
+    });
+  }
+}
+
+function buildTextHTML(txt) {
+  if (txt.type === 'narration') {
+    return `<span>${txt.text}</span>`;
+  }
+  if (txt.type === 'dialog') {
+    return `<div class="t-speaker">${txt.speaker}</div><div class="t-dialog">"${txt.text}"</div>`;
+  }
+  if (txt.type === 'quote') {
+    return `<div class="t-quote">"${txt.text}"</div><div class="t-attr">— ${txt.attr}</div>`;
+  }
+  if (txt.type === 'journal') {
+    return `<div class="t-label">Chris's Journal:</div><div class="t-quote">"${txt.text}"</div>`;
+  }
+  return txt.text;
+}
+
+function showOverlay(s) {
+  const ov = document.getElementById('overlay');
+  ov.classList.remove('hidden');
+
+  if (s.type === 'win') {
+    ov.style.background = 'rgba(2, 8, 2, 0.97)';
+    document.getElementById('ov-title').textContent = 'FREE';
+    document.getElementById('ov-title').style.color = '#d4a830';
+    document.getElementById('ov-subtitle').textContent = 'Alexander Supertramp Survives';
+    document.getElementById('ov-btn').textContent = 'Play Again';
+    document.getElementById('ov-btn').onclick = () => { ov.classList.add('hidden'); showTitle(); };
+  } else {
+    ov.style.background = 'rgba(8, 0, 0, 0.97)';
+    document.getElementById('ov-title').textContent = 'JOURNEY ENDS';
+    document.getElementById('ov-title').style.color = '#8a3030';
+    document.getElementById('ov-subtitle').textContent = s.subtitle || '';
+    document.getElementById('ov-btn').textContent = 'Try Again';
+    document.getElementById('ov-btn').onclick = () => { ov.classList.add('hidden'); goTo('graduation'); };
+  }
+
+  document.getElementById('ov-desc').textContent = s.text;
+  document.getElementById('ov-quote').textContent = '"' + s.quote + '"';
+  document.getElementById('ov-attr').textContent = '— ' + s.attr;
+}
+
+function showTitle() {
+  const ov = document.getElementById('overlay');
+  ov.classList.remove('hidden');
+  ov.style.background = 'rgba(0, 0, 0, 0.95)';
+
+  document.getElementById('ov-title').textContent = 'INTO THE WILD';
+  document.getElementById('ov-title').style.color = '#d4a830';
+  document.getElementById('ov-subtitle').textContent = 'The Story of Christopher McCandless';
+  document.getElementById('ov-desc').textContent =
+    'Follow the path of Christopher McCandless across America and into the Alaskan wilderness. Based on the book by Jon Krakauer.\n\nFeatures real characters, real places, and real quotes. The correct path is narrow. Most roads lead to ruin.';
+  document.getElementById('ov-quote').textContent =
+    '"Two years he walks the earth. No phone, no pool, no pets, no cigarettes. Ultimate freedom. An extremist. An aesthetic voyager whose home is the road."';
+  document.getElementById('ov-attr').textContent = '— Jon Krakauer, Into The Wild';
+
+  document.getElementById('ov-btn').textContent = 'Begin Journey';
+  document.getElementById('ov-btn').onclick = () => { ov.classList.add('hidden'); goTo('graduation'); };
+}
+
+// Start
+showTitle();
+</script>
+</body>
+</html>
